@@ -1,0 +1,514 @@
+---
+import { getCollection } from 'astro:content';
+import { NOTES_IDS, STORY_IDS } from '../../generated/collections';
+import { langPaths, parseEntryId } from '../../utils/static-paths';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteCard from '../../components/NoteCard.astro';
+import StoryCard from '../../components/StoryCard.astro';
+import { useTranslations } from '../../utils/i18n';
+import type { Lang } from '../../types/collections';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = useTranslations(lang);
+
+// Thu thập nội dung trang chủ
+const notesList: any[] = [];
+for (const id of NOTES_IDS) {
+  try {
+    const entries = await getCollection(id as any);
+    notesList.push(...entries);
+  } catch {}
+}
+
+const storiesList: any[] = [];
+for (const id of STORY_IDS) {
+  try {
+    const entries = await getCollection(id as any);
+    storiesList.push(...entries);
+  } catch {}
+}
+
+const recentNotes = notesList
+  .filter(n => n.data.lang === lang && !n.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 2);
+
+const recentStories = storiesList
+  .filter(s => s.data.lang === lang && !s.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 2);
+---
+
+<BaseLayout title={`${t('nav.home')} — Minh Vuong`} lang={lang}>
+  <div class="homepage">
+    <!-- HERO SECTION -->
+    <section class="hero-section anim-fade-up">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>{lang === 'vi' ? 'Đang học · Đà Nẵng' : 'Learning · Da Nang'}</span>
+        </div>
+        
+        <h1 class="hero-title">
+          {lang === 'vi' ? (
+            <>Trần Hoàng Minh <em>Vương</em></>
+          ) : (
+            <>Tran Hoang Minh <em>Vuong</em></>
+          )}
+        </h1>
+
+        <p class="hero-subtitle">
+          {lang === 'vi' 
+            ? 'Sinh viên An toàn Thông tin đứng giữa hạ tầng hệ thống và những dòng tự sự.' 
+            : 'Cyber Security student standing between technical infrastructure and personal memoirs.'}
+        </p>
+
+        <p class="hero-desc">
+          {lang === 'vi'
+            ? 'Góc ghi chép bài thực hành chuyên môn về mạng, hệ thống giám sát an ninh (SOC) song song với những dòng nhật ký trưởng thành tại biển Đại Lãnh.'
+            : 'A personal archive of networking labs, SOC configurations, and childhood memoirs raised by the sea of Dai Lanh.'}
+        </p>
+
+        <div class="hero-actions">
+          <a href={`/${lang}/notes/`} class="btn-primary">{t('nav.notes')}</a>
+          <a href={`/${lang}/stories/`} class="btn-secondary">{t('nav.stories')}</a>
+        </div>
+      </div>
+
+      <!-- WIDGET TERMINAL HOẠT HỌA CAO CẤP -->
+      <div class="hero-terminal" aria-hidden="true">
+        <div class="terminal-bar">
+          <span class="t-dot r"></span><span class="t-dot y"></span><span class="t-dot g"></span>
+          <span class="terminal-label">~/vuongthm — zsh</span>
+        </div>
+        <div class="terminal-body">
+          <div class="t-line"><span class="t-prompt">~/notes</span><span class="t-cmd">$ ls -1</span></div>
+          <div class="t-line t-out">stories-memoirs/</div>
+          <div class="t-line t-out">networking-notes/</div>
+          <div class="t-line t-out">security-labs/</div>
+          <div class="t-line t-section"><span class="t-prompt">~/notes</span><span class="t-cmd">$ cat current_status.md</span></div>
+          <div class="t-line t-out highlight-text">
+            {lang === 'vi' 
+              ? '▶ Đang chạy OSPF redistribution lab trên PNETLab...' 
+              : '▶ Running OSPF redistribution labs on PNETLab...'}
+          </div>
+          <div class="t-line t-section"><span class="t-prompt">~/notes</span><span class="t-cmd">$ git status<span class="cursor"></span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="grid-divider" />
+
+    <!-- LƯỚI BẤT ĐỐI XỨNG LATEST ACTIVITIES -->
+    <div class="asymmetric-layout">
+      <!-- Cột chính: Nội dung mới nhất -->
+      <main class="main-feed-column">
+        <!-- Khu vực Kỹ thuật -->
+        {recentNotes.length > 0 && (
+          <section class="feed-section">
+            <div class="section-header">
+              <h2 class="section-title">{lang === 'vi' ? 'Kiến thức mới cập nhật' : 'Technical Logs'}</h2>
+              <a href={`/${lang}/notes/`} class="section-link">{lang === 'vi' ? 'Tất cả' : 'All'} →</a>
+            </div>
+            <div class="grid-col-2">
+              {recentNotes.map(note => {
+                const parsed = parseEntryId(note.id);
+                const cleanId = parsed ? parsed.baseSlug : note.id;
+                return (
+                  <NoteCard
+                    title={note.data.title}
+                    description={note.data.description}
+                    date={note.data.date}
+                    url={`/${lang}/notes/${note.collection}/${cleanId}/`}
+                    category={note.data.category || 'General'}
+                    lang={lang}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <!-- Khu vực Hồi ký -->
+        {recentStories.length > 0 && (
+          <section class="feed-section">
+            <div class="section-header">
+              <h2 class="section-title">{lang === 'vi' ? 'Hồi ký mới viết' : 'Personal Memoirs'}</h2>
+              <a href={`/${lang}/stories/`} class="section-link">{lang === 'vi' ? 'Tất cả' : 'All'} →</a>
+            </div>
+            <div class="grid-col-2">
+              {recentStories.map(story => {
+                const parsed = parseEntryId(story.id);
+                const cleanId = parsed ? parsed.baseSlug : story.id;
+                return (
+                  <StoryCard
+                    title={story.data.title}
+                    description={story.data.description}
+                    series={story.data.series}
+                    chapter={story.data.chapter}
+                    date={story.data.date}
+                    url={`/${lang}/stories/${cleanId}/`}
+                    cover={story.data.cover}
+                    lang={lang}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </main>
+
+      <!-- Cột phụ bên phải: Now Card / Tác giả -->
+      <aside class="sidebar-info-column">
+        <div class="profile-sticky-card">
+          <div class="avatar-header">
+            <img src="/images/avatar.jpg" alt="Vương Portrait" class="side-avatar" />
+            <div class="side-meta">
+              <h4 class="side-author-name">Tran Hoang Minh Vuong</h4>
+              <span class="side-tag">{lang === 'vi' ? 'An toàn Thông tin' : 'Cyber Security Student'}</span>
+            </div>
+          </div>
+          <p class="side-bio-p">
+            {lang === 'vi'
+              ? 'Tự học và xây dựng Homelab giám sát SIEM, phân tích lưu lượng Wireshark và thiết lập tường lửa.'
+              : 'Self-studying SIEM logging, Wireshark traffic analysis, and firewall rules in private homelabs.'}
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .homepage {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: 0 var(--s6);
+  }
+
+  /* HERO SECTION */
+  .hero-section {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--s12);
+    align-items: center;
+    padding: var(--s16) 0 var(--s10) 0;
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s3);
+  }
+
+  .hero-badge {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-tech);
+    padding: 4px 10px;
+    background-color: var(--color-tech-light);
+    border: 1px solid var(--color-tech-border);
+    border-radius: var(--r-sm);
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--color-tech);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(0.9); opacity: 0.8; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(0.9); opacity: 0.8; }
+  }
+
+  .hero-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--color-story);
+  }
+
+  .hero-subtitle {
+    font-size: 1.15rem;
+    color: var(--color-text-muted);
+  }
+
+  .hero-desc {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--color-text-subtle);
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: var(--s3);
+    margin-top: var(--s4);
+  }
+
+  .btn-primary, .btn-secondary {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 24px;
+    border-radius: var(--r-sm);
+    transition: all var(--transition-fast);
+  }
+
+  .btn-primary {
+    background-color: var(--color-tech);
+    color: var(--color-text-invert);
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    border: 1.5px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  /* WIDGET TERMINAL HOẠT HỌA */
+  .hero-terminal {
+    background-color: var(--color-bg-sidebar);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .terminal-bar {
+    background-color: var(--color-bg-code);
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--s3) var(--s4);
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+
+  .t-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .t-dot.r { background-color: #FF5F56; }
+  .t-dot.y { background-color: #FFBD2E; }
+  .t-dot.g { background-color: #27C93F; }
+
+  .terminal-label {
+    margin-left: auto;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+    text-transform: uppercase;
+  }
+
+  .terminal-body {
+    padding: var(--s5);
+  }
+
+  .t-line {
+    line-height: 1.8;
+    color: var(--color-text-muted);
+    margin-bottom: var(--s2);
+  }
+
+  .t-prompt {
+    color: var(--color-tech);
+    margin-right: var(--s2);
+  }
+
+  .t-cmd {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .t-out {
+    color: var(--color-text-muted);
+    padding-left: var(--s4);
+  }
+
+  .t-section {
+    margin-top: var(--s4);
+    border-top: 1px dashed var(--color-border);
+    padding-top: var(--s4);
+  }
+
+  .highlight-text {
+    color: var(--color-story);
+    font-weight: 500;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 6px;
+    height: 14px;
+    background-color: var(--color-tech);
+    margin-left: 4px;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    from, to { background-color: transparent }
+    50% { background-color: var(--color-tech) }
+  }
+
+  .grid-divider {
+    border-top: 1px solid var(--color-border);
+    margin: var(--s12) 0;
+  }
+
+  /* BỐ CỤC LƯỚI BẤT ĐỐI XỨNG */
+  .asymmetric-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: var(--s12);
+    align-items: start;
+    margin-bottom: var(--s16);
+  }
+
+  .main-feed-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s12);
+  }
+
+  .feed-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--s2);
+  }
+
+  .section-title {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .section-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: color var(--transition-fast);
+  }
+
+  .section-link:hover {
+    color: var(--color-text);
+  }
+
+  .grid-col-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s6);
+  }
+
+  /* Sidebar Profile Card */
+  .sidebar-info-column {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s8));
+  }
+
+  .profile-sticky-card {
+    padding: var(--s6);
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .avatar-header {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    margin-bottom: var(--s4);
+  }
+
+  .side-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--color-border);
+  }
+
+  .side-author-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .side-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+    letter-spacing: 0.05em;
+  }
+
+  .side-bio-p {
+    font-size: 0.85rem;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+    text-align: justify;
+  }
+
+  @media (max-width: 960px) {
+    .hero-section {
+      grid-template-columns: 1fr;
+      gap: var(--s8);
+      padding: var(--s10) 0 var(--s6) 0;
+    }
+    .hero-terminal { display: none; }
+    .asymmetric-layout {
+      grid-template-columns: 1fr;
+      gap: var(--s8);
+    }
+    .sidebar-info-column { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .grid-col-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

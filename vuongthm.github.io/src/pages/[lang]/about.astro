@@ -1,0 +1,335 @@
+---
+import { langPaths } from '../../utils/static-paths';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../utils/i18n';
+import type { Lang } from '../../types/collections';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={`${t('nav.about')} — Minh Vuong`} lang={lang}>
+  <div class="about-container prose anim-fade-up">
+    {lang === 'vi' ? (
+      /* --- CHỈ BIÊN DỊCH TIẾNG VIỆT --- */
+      <div class="about-hero">
+        <div class="about-bio">
+          <div class="hero-badge">
+            <span class="badge-dot"></span>
+            <span>Đôi nét về tôi</span>
+          </div>
+          <h1 class="story-title" style="margin-top: var(--s2);">
+            Hành trình của <em>Vương</em>
+          </h1>
+          <p class="about-lead">
+            Xin chào, tôi là <strong>Trần Hoàng Minh Vương</strong>. Hiện tại, tôi đang học chuyên ngành An ninh Mạng tại Đà Nẵng. Niềm đam mê lớn nhất của tôi là khám phá chiều sâu của hạ tầng mạng máy tính, quản trị hệ thống và kiểm thử an toàn thông tin để đảm bảo tính toàn vẹn của dữ liệu trong thế giới số.
+          </p>
+          <p class="about-lead">
+            Đối với tôi, kiến thức kỹ thuật chỉ thực sự hoàn thiện khi được đúc kết bằng trải nghiệm thực tế. Homelab ảo hóa, hệ thống giám sát SIEM, và việc viết lách lưu trữ là giảng đường giúp tôi phát triển bền vững mỗi ngày.
+          </p>
+        </div>
+        <div class="profile-container">
+          <img class="profile-image" src="/images/avatar.jpg" alt="Trần Hoàng Minh Vương Portrait" />
+          <div class="profile-card-deco"></div>
+        </div>
+      </div>
+
+      <hr />
+
+      <section class="hometown-section">
+        <div class="hometown-image-wrap">
+          <img class="hometown-image" src="/images/dai-lanh-hometown.jpg" alt="Đại Lãnh, Khánh Hòa" />
+        </div>
+        <div class="hometown-desc-wrap">
+          <h2 class="story-title" style="font-size: 1.5rem; margin-bottom: var(--s3);">
+            Đại Lãnh, Khánh Hòa — Biển và những con đèo
+          </h2>
+          <p style="font-size: 0.95rem; line-height: 1.7; color: var(--color-text-muted);">
+            Đại Lãnh là một xã ven biển thanh bình nằm ở phía Bắc của tỉnh Khánh Hòa. Nơi đây nổi tiếng danh thắng với bãi biển cát trắng hình vầng trăng khuyết mềm mại, được che chở vững chãi giữa hai con đèo kỳ vĩ: đèo Cả ở phía Bắc và đèo Cổ Mã ở phía Nam. Tuổi thơ tôi lớn lên bên mùi muối biển mặn mòi, những bãi cát lấp lánh như pha lê và nhịp sống lao động yên ả của người dân làng chài.
+          </p>
+        </div>
+      </section>
+
+      <hr />
+
+      <section class="education-section">
+        <h2 class="story-title" style="font-size: 1.5rem; margin-bottom: var(--s6);">
+          Hành trình học vấn
+        </h2>
+        <div class="edu-timeline">
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2023 — 2028 (DỰ KIẾN)</span>
+            <h3 class="edu-school">
+              Trường Đại học Công nghệ thông tin và Truyền thông Việt-Hàn, Đại học Đà Nẵng
+            </h3>
+            <p class="edu-desc">
+              Chuyên ngành An ninh Mạng. Tập trung nghiên cứu về thiết kế hạ tầng mạng, hoạt động giám sát bảo mật Blue Team, phân tích mã độc và cấu hình bảo vệ biên giới mạng.
+            </p>
+          </div>
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2020 — 2023</span>
+            <h3 class="edu-school">
+              Trường THPT Nguyễn Thị Minh Khai
+            </h3>
+            <p class="edu-desc">
+              Học tập tại Vạn Ninh, tỉnh Khánh Hòa. Đây là khoảng thời gian tôi bắt đầu tiếp cận máy tính sâu hơn, mày mò sửa chữa phần cứng và nhen nhóm mơ ước theo đuổi ngành an toàn thông tin chuyên nghiệp.
+            </p>
+          </div>
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2016 — 2020</span>
+            <h3 class="edu-school">
+              Trường THCS Chi Lăng
+            </h3>
+            <p class="edu-desc">
+              Học tập ngay tại quê nhà Đại Lãnh. Những năm học cơ sở định hình trong tôi tư duy tự học qua sách vở và các diễn đàn công nghệ đời đầu.
+            </p>
+          </div>
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2011 — 2016</span>
+            <h3 class="edu-school">
+              Trường Tiểu học Đại Lãnh
+            </h3>
+            <p class="edu-desc">
+              Nơi gieo những nét chữ đầu tiên và nuôi dưỡng niềm tò mò tự nhiên của tôi về thế giới khoa học tự nhiên.
+            </p>
+          </div>
+        </div>
+      </section>
+    ) : (
+      /* --- CHỈ BIÊN DỊCH TIẾNG ANH --- */
+      <div class="about-hero">
+        <div class="about-bio">
+          <div class="hero-badge">
+            <span class="badge-dot"></span>
+            <span>Biography</span>
+          </div>
+          <h1 class="story-title" style="margin-top: var(--s2);">
+            The Journey of <em>Vuong</em>
+          </h1>
+          <p class="about-lead">
+            Hi, I'm <strong>Tran Hoang Minh Vuong</strong>. I am currently pursuing my studies in Network Security based in Da Nang. My core passion lies in exploring the depth of computer network infrastructures, system administration, and penetration testing workflows.
+          </p>
+          <p class="about-lead">
+            To me, technical capability is truly realized through active, hands-on environments. Hosting virtualization homelabs, deploying SIEM platforms, and maintaining structured journals are key to my growth.
+          </p>
+        </div>
+        <div class="profile-container">
+          <img class="profile-image" src="/images/avatar.jpg" alt="Tran Hoang Minh Vuong Portrait" />
+          <div class="profile-card-deco"></div>
+        </div>
+      </div>
+
+      <hr />
+
+      <section class="hometown-section">
+        <div class="hometown-image-wrap">
+          <img class="hometown-image" src="/images/dai-lanh-hometown.jpg" alt="Hometown Dai Lanh, Khanh Hoa" />
+        </div>
+        <div class="hometown-desc-wrap">
+          <h2 class="story-title" style="font-size: 1.5rem; margin-bottom: var(--s3);">
+            Dai Lanh, Khanh Hoa — The sea and pass roads
+          </h2>
+          <p style="font-size: 0.95rem; line-height: 1.7; color: var(--color-text-muted);">
+            Dai Lanh is a tranquil coastal commune located in the northern part of Khanh Hoa province. The place is known for its scenic beauty, especially a soft, crescent-shaped stretch of white sand, sheltered firmly between two majestic mountain passes: Deo Ca Pass to the north and Co Ma Pass to the south. My childhood unfolded alongside the salty scent of the sea, crystal-like sands shimmering under the sun, and the gentle rhythm of daily labor in a fishing village.
+          </p>
+        </div>
+      </section>
+
+      <hr />
+
+      <section class="education-section">
+        <h2 class="story-title" style="font-size: 1.5rem; margin-bottom: var(--s6);">
+          Education History
+        </h2>
+        <div class="edu-timeline">
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2023 — 2028 (EXPECTED)</span>
+            <h3 class="edu-school">
+              Vietnam-Korea University of Information and Communication Technology, Da Nang University
+            </h3>
+            <p class="edu-desc">
+              Majoring in Network Security. Focusing on network infrastructure design, Blue Team monitoring workflows, threat intelligence, and edge defense configurations.
+            </p>
+          </div>
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2020 — 2023</span>
+            <h3 class="edu-school">
+              Nguyen Thi Minh Khai High School
+            </h3>
+            <p class="edu-desc">
+              Studied in Van Ninh district, Khanh Hoa province. This was the period when I began to dive deeper into PCs, experiment with hardware repairs, and nurture my dream of pursuing professional information security.
+            </p>
+          </div>
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2016 — 2020</span>
+            <h3 class="edu-school">
+              Chi Lang Middle School
+            </h3>
+            <p class="edu-desc">
+              Completed middle school education locally in Dai Lanh. These formative years helped build my self-study habits through libraries and early tech forums.
+            </p>
+          </div>
+          <div class="edu-item">
+            <div class="edu-marker"></div>
+            <span class="edu-meta">2011 — 2016</span>
+            <h3 class="edu-school">
+              Dai Lanh Primary School
+            </h3>
+            <p class="edu-desc">
+               The foundation of my educational path, nurturing my natural curiosity towards natural sciences and mechanics.
+            </p>
+          </div>
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .about-container {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s8) var(--s6) var(--s16) var(--s6);
+  }
+
+  .about-hero {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--s10);
+    align-items: center;
+  }
+
+  .about-lead {
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--color-text-muted);
+    margin-bottom: var(--s4);
+    text-align: justify;
+  }
+
+  .profile-container {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    justify-self: center;
+  }
+
+  .profile-image {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--r-md);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .profile-card-deco {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-md);
+    border: 1px solid var(--color-tech);
+    transform: translate(12px, 12px);
+    z-index: -1;
+    opacity: 0.25;
+  }
+
+  .hometown-section {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: var(--s8);
+    align-items: center;
+  }
+
+  .hometown-image-wrap {
+    width: 100%;
+  }
+
+  .hometown-image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--r-md);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .edu-timeline {
+    position: relative;
+    margin: var(--s4) 0;
+    padding-left: var(--s6);
+    border-left: 1px solid var(--color-border);
+  }
+
+  .edu-item {
+    position: relative;
+    margin-bottom: var(--s6);
+  }
+
+  .edu-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .edu-marker {
+    position: absolute;
+    left: calc(-2.15rem - 1px);
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--color-bg);
+    border: 2px solid var(--color-border-strong);
+    transition: all var(--transition-fast);
+  }
+
+  .edu-item:hover .edu-marker {
+    border-color: var(--color-tech);
+    background-color: var(--color-tech);
+    box-shadow: 0 0 0 4px var(--color-tech-light);
+  }
+
+  .edu-meta {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-text-subtle);
+    margin-bottom: 2px;
+    display: block;
+  }
+
+  .edu-school {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--color-text);
+    margin-bottom: 4px;
+  }
+
+  .edu-desc {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  @media (max-width: 960px) {
+    .about-hero {
+      grid-template-columns: 1fr;
+      gap: var(--s6);
+    }
+    .profile-container { order: -1; }
+    .hometown-section {
+      grid-template-columns: 1fr;
+      gap: var(--s6);
+    }
+    .hometown-image-wrap { order: -1; }
+  }
+</style>

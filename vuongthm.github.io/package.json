@@ -1,0 +1,24 @@
+{
+  "name": "vuongthm-github-io",
+  "type": "module",
+  "version": "2.0.0",
+  "scripts": {
+    "sync": "node scripts/sync-content.js",
+    "validate": "node scripts/validate-content.js",
+    "predev": "npm run sync",
+    "dev": "astro dev",
+    "start": "astro dev",
+    "prebuild": "npm run sync && npm run validate",
+    "build": "astro build",
+    "postbuild": "npx pagefind --site dist/",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.18",
+    "astro": "^6.4.5"
+  },
+  "devDependencies": {
+    "pagefind": "^1.5.2"
+  }
+}

@@ -1,0 +1,55 @@
+---
+import type { Lang } from '../types/collections';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Search from '../components/Search.astro';
+import { siteConfig } from '../config';
+import { ClientRouter } from 'astro:transitions';
+
+import '../styles/reset.css';
+import '../styles/variables.css';
+import '../styles/global.css';
+import '../styles/typography.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang?: Lang;
+  schema?: object;
+}
+
+const { title, description = 'Blog cá nhân của Vương', lang = 'vi', schema } = Astro.props;
+const currentUrl = Astro.url.href;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={currentUrl} />
+    
+    <!-- Kích hoạt Single Page Application Transitions tĩnh -->
+    <ClientRouter />
+
+    <!-- Script Chống Chớp Trắng Giao Diện (Anti-FOUT) -->
+    <script is:inline>
+      (function() {
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+
+    {schema && (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    )}
+  </head>
+  <body>
+    <Nav lang={lang} />
+    <slot />
+    <Footer lang={lang} />
+    <Search lang={lang} />
+  </body>
+</html>

@@ -1,0 +1,79 @@
+---
+import type { Lang } from '../types/collections';
+import BaseLayout from './BaseLayout.astro';
+import { useTranslations } from '../utils/i18n';
+import FocusIcon from '../components/icons/Focus.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang: Lang;
+  schema?: object;
+}
+
+const { title, description, lang, schema } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={title} description={description} lang={lang} schema={schema}>
+  <div class="sticky-top-bar">
+    <div class="sticky-inner">
+      <slot name="breadcrumb" />
+      <button class="focus-mode-btn" id="focus-toggle-btn" title="Toggle Focus Mode">
+        <FocusIcon /> <span>{t('stories.focusMode')}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="story-layout-wrap" id="story-reader-container">
+    <main class="story-article-body">
+      <slot />
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const btn = document.getElementById('focus-toggle-btn');
+    btn?.addEventListener('click', () => {
+      document.documentElement.classList.toggle('focus-activated');
+    });
+  });
+</script>
+
+<style is:global>
+  .story-layout-wrap {
+    max-width: var(--max-prose);
+    margin: 0 auto;
+    padding: var(--s8) var(--s6) var(--s16) var(--s6);
+  }
+
+  .focus-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    padding: 6px 12px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--color-border);
+    transition: all var(--transition-fast);
+  }
+
+  .focus-mode-btn:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  html.focus-activated .nav-container,
+  html.focus-activated .footer,
+  html.focus-activated .sticky-top-bar {
+    display: none !important;
+  }
+
+  html.focus-activated .story-layout-wrap {
+    padding-top: var(--s24);
+    padding-bottom: var(--s24);
+  }
+</style>

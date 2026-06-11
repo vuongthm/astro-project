@@ -1,0 +1,68 @@
+---
+import { buildTranslationMap } from '../utils/translation-map';
+import type { Lang } from '../types/collections';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const targetLang: Lang = lang === 'vi' ? 'en' : 'vi';
+const label = lang === 'vi' ? 'EN' : 'VI';
+
+const map = await buildTranslationMap();
+const targetUrl = map.get(currentPath);
+const hasTranslation = !!targetUrl;
+const switchUrl = targetUrl ?? `/${targetLang}/`;
+---
+
+<a
+  href={switchUrl}
+  class="lang-switcher"
+  class:list={[{ 'no-translation': !hasTranslation }]}
+  data-target-lang={targetLang}
+  title={hasTranslation ? undefined : `Chưa có bản dịch ${targetLang.toUpperCase()}`}
+  aria-label={`Switch to ${targetLang === 'en' ? 'English' : 'Tiếng Việt'}`}
+>
+  {label}
+</a>
+
+<script>
+  document.querySelectorAll('.lang-switcher').forEach(el => {
+    el.addEventListener('click', () => {
+      const targetLang = el.getAttribute('data-target-lang');
+      if (targetLang) {
+        localStorage.setItem('lang', targetLang);
+      }
+    });
+  });
+</script>
+
+<style>
+  .lang-switcher {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--r-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+  }
+
+  .lang-switcher:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .lang-switcher.no-translation {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background-color: var(--color-bg-hover);
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import { STORY_IDS } from '../../../../generated/collections';
+import { LANGS } from '../../../../types/collections';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import StoryCard from '../../../../components/StoryCard.astro';
+import { useTranslations } from '../../../../utils/i18n';
+import { parseEntryId } from '../../../../utils/static-paths';
+
+export async function getStaticPaths() {
+  const paths = [];
+
+  for (const lang of LANGS) {
+    const seriesSet = new Set<string>();
+    const allStories: any[] = [];
+
+    for (const collId of STORY_IDS) {
+      try {
+        const entries = await getCollection(collId as any);
+        allStories.push(...entries);
+      } catch {}
+    }
+
+    allStories
+      .filter(s => s.data.lang === lang && !s.data.draft)
+      .forEach(s => {
+        const parsed = parseEntryId(s.id);
+        if (parsed) {
+          const parts = parsed.baseSlug.split('/');
+          seriesSet.add(parts[0]);
+        }
+      });
+
+    for (const series of seriesSet) {
+      paths.push({
+        params: { lang, series },
+        props: { seriesRawName: series }
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { lang, series } = Astro.params as { lang: 'vi' | 'en'; series: string };
+const t = useTranslations(lang);
+
+const storiesList: any[] = [];
+for (const collId of STORY_IDS) {
+  try {
+    const entries = await getCollection(collId as any);
+    storiesList.push(...entries);
+  } catch {}
+}
+
+const displayStories = storiesList
+  .filter(s => s.data.lang === lang && s.data.series.toLowerCase().replace(/\s+/g, '-') === series)
+  .sort((a, b) => a.data.chapter - b.data.chapter);
+
+const seriesName = displayStories[0]?.data.series || series;
+---
+
+<BaseLayout title={`${seriesName} — Minh Vuong`} lang={lang}>
+  <div class="series-archive-wrap">
+    <header class="series-header">
+      <span class="series-badge">{t('stories.series')}</span>
+      <h1 class="story-title" style="font-size: 2.5rem;">{seriesName}</h1>
+    </header>
+
+    <div class="stories-grid">
+      {displayStories.map(story => {
+        const parsed = parseEntryId(story.id);
+        const cleanId = parsed ? parsed.baseSlug : story.id;
+        return (
+          <StoryCard
+            title={story.data.title}
+            description={story.data.description}
+            series={story.data.series}
+            chapter={story.data.chapter}
+            date={story.data.date}
+            url={`/${lang}/stories/${cleanId}/`}
+            cover={story.data.cover}
+            lang={lang}
+          />
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .series-archive-wrap {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s12) var(--s6);
+  }
+
+  .series-header {
+    margin-bottom: var(--s8);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--s4);
+    text-align: center;
+  }
+
+  .series-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-story);
+    letter-spacing: 0.05em;
+  }
+
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--s6);
+  }
+</style>

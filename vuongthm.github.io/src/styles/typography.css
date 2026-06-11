@@ -1,0 +1,107 @@
+.prose {
+  max-width: var(--max-prose);
+  margin: 0 auto;
+}
+
+.prose p {
+  margin-bottom: var(--s5);
+  text-align: justify;
+  text-justify: inter-word;
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.prose h2 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem; /* Thu nhỏ từ 1.85rem */
+  margin-top: var(--s10);
+  margin-bottom: var(--s4);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.prose h3 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem; /* Thu nhỏ từ 1.45rem */
+  margin-top: var(--s8);
+  margin-bottom: var(--s3);
+  font-weight: 400;
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--color-story);
+  padding: var(--s4) var(--s6);
+  margin: var(--s8) 0;
+  font-style: italic;
+  font-size: 1.1rem;
+  font-family: var(--font-serif);
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-hover);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.prose pre {
+  position: relative;
+  background-color: var(--color-bg-code) !important;
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-md);
+  padding: var(--s6) var(--s6) var(--s5) var(--s6);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.825rem;
+  margin: var(--s6) 0;
+  line-height: 1.65;
+  box-shadow: var(--shadow-sm);
+}
+
+.prose pre::before {
+  content: "● ● ●  bash";
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: var(--s3);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--s2);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.825rem;
+  background-color: var(--color-bg-code);
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.prose pre code {
+  background-color: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: inherit;
+}
+
+/* Kiểu dáng tiêu đề tối giản và gọn gàng hơn */
+.story-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 5vw, 2.75rem); /* Thu nhỏ từ 3.75rem */
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.tech-title {
+  font-family: var(--font-sans);
+  font-size: clamp(1.65rem, 4vw, 2.35rem); /* Thu nhỏ từ 3.25rem */
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--color-text);
+}

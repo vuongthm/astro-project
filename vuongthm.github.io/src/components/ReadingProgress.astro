@@ -1,0 +1,38 @@
+<div class="reading-progress-wrap" aria-hidden="true">
+  <div class="reading-progress-bar" id="progress-bar"></div>
+</div>
+
+<style is:global>
+  .reading-progress-wrap {
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: transparent;
+    z-index: 101;
+  }
+
+  .reading-progress-bar {
+    width: 0%;
+    height: 100%;
+    background-color: var(--color-tech);
+    transition: width 100ms ease-out;
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.getElementById('progress-bar');
+    if (!bar) return;
+
+    const handleScroll = () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+      bar.style.width = scrolled + '%';
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+  });
+</script>

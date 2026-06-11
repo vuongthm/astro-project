@@ -1,0 +1,167 @@
+---
+import { getCollection } from 'astro:content';
+import { STORY_IDS, COLLECTIONS } from '../../../generated/collections';
+import { langPaths, parseEntryId } from '../../../utils/static-paths';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import StoryCard from '../../../components/StoryCard.astro';
+import SeriesCard from '../../../components/SeriesCard.astro';
+import { useTranslations } from '../../../utils/i18n';
+import type { Lang } from '../../../types/collections';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = useTranslations(lang);
+
+const storiesList: any[] = [];
+for (const collId of STORY_IDS) {
+  try {
+    const entries = await getCollection(collId as any);
+    storiesList.push(...entries);
+  } catch {}
+}
+
+const displayStories = storiesList
+  .filter(s => s.data.lang === lang && !s.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// Gom nhóm các chuỗi bộ truyện (Series)
+const seriesSet = new Map<string, number>();
+displayStories.forEach(s => {
+  const sName = s.data.series;
+  seriesSet.set(sName, (seriesSet.get(sName) || 0) + 1);
+});
+
+const seriesArray = Array.from(seriesSet.entries()).map(([name, count]) => ({
+  name,
+  count
+}));
+---
+
+<BaseLayout title={`${t('nav.stories')} — Minh Vuong`} lang={lang}>
+  <div class="stories-hub anim-fade-up">
+    <header class="hub-header">
+      <span class="hub-badge">{t('nav.stories')}</span>
+      <h1 class="story-title" style="margin-top: var(--s2);">{t('nav.stories')}</h1>
+      <p class="hub-subtitle">
+        {lang === 'vi' 
+          ? 'Những mảnh ký ức về thời niên thiếu tự do và hoài bão...' 
+          : 'Memoir archives of carefree childhood days and growing up...'}
+      </p>
+    </header>
+
+    <!-- KHU VỰC CÁC BỘ TRUYỆN DÀI (SERIES) CHUẨN ĐẸP -->
+    {seriesArray.length > 0 && (
+      <div class="series-section">
+        <h2 class="section-label">{t('stories.series')}</h2>
+        <div class="series-grid">
+          {seriesArray.map(ser => (
+            <SeriesCard
+              name={ser.name}
+              count={ser.count}
+              url={`/${lang}/stories/${ser.name.toLowerCase().replace(/\s+/g, '-')}/`}
+              lang={lang}
+            />
+          ))}
+        </div>
+      </div>
+    )}
+
+    <hr class="section-divider" />
+
+    <!-- LƯỚI BÀI VIẾT CHI TIẾT TỪNG CHƯƠNG -->
+    <div class="recent-stories-section">
+      <h2 class="section-label">{lang === 'vi' ? 'Mới viết' : 'Recent entries'}</h2>
+      <div class="stories-grid">
+        {displayStories.map(story => {
+          const parsed = parseEntryId(story.id);
+          const cleanId = parsed ? parsed.baseSlug : story.id;
+          return (
+            <StoryCard
+              title={story.data.title}
+              description={story.data.description}
+              series={story.data.series}
+              chapter={story.data.chapter}
+              date={story.data.date}
+              url={`/${lang}/stories/${cleanId}/`}
+              cover={story.data.cover}
+              lang={lang}
+            />
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .stories-hub {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s8) var(--s6) var(--s16) var(--s6);
+  }
+
+  .hub-header {
+    margin-bottom: var(--s10);
+    text-align: center;
+  }
+
+  .hub-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-story);
+    letter-spacing: 0.08em;
+  }
+
+  .hub-subtitle {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--color-text-muted);
+    margin-top: var(--s2);
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+    letter-spacing: 0.08em;
+    margin-bottom: var(--s4);
+    display: block;
+  }
+
+  .series-section {
+    margin-bottom: var(--s8);
+  }
+
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--s4);
+  }
+
+  .section-divider {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    margin: var(--s10) 0;
+  }
+
+  .stories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--s6);
+  }
+
+  @media (max-width: 768px) {
+    .series-grid {
+      grid-template-columns: 1fr;
+    }
+    .stories-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

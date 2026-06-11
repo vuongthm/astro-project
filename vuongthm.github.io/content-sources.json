@@ -1,0 +1,30 @@
+{
+  "collections": [
+    {
+      "id": "network-notes",
+      "type": "notes",
+      "label": {
+        "vi": "Ghi chú mạng",
+        "en": "Network Notes"
+      },
+      "icon": "compass",
+      "navOrder": 1,
+      "color": "tech",
+      "sourcePath": "../network-notes",
+      "remoteUrl": "https://github.com/vuongthm/network-notes.git"
+    },
+    {
+      "id": "stories",
+      "type": "stories",
+      "label": {
+        "vi": "Hồi ký",
+        "en": "Stories"
+      },
+      "icon": "book",
+      "navOrder": 2,
+      "color": "story",
+      "sourcePath": "../stories",
+      "remoteUrl": "https://github.com/vuongthm/stories.git"
+    }
+  ]
+}

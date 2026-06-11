@@ -1,0 +1,42 @@
+---
+import type { Lang } from '../types/collections';
+
+interface Props {
+  tags: string[];
+  lang: Lang;
+}
+
+const { tags, lang } = Astro.props;
+---
+
+<div class="tag-list">
+  {tags.map(tag => (
+    <a href={`/${lang}/tags/${tag}/`} class="tag-pill">
+      #{tag}
+    </a>
+  ))}
+</div>
+
+<style>
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+
+  .tag-pill {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: var(--r-sm);
+    background-color: var(--color-bg-hover);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    transition: all var(--transition-fast);
+  }
+
+  .tag-pill:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+</style>

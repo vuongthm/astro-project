@@ -1,0 +1,82 @@
+---
+import type { Lang } from '../types/collections';
+import { useTranslations } from '../utils/i18n';
+import RssIcon from './icons/Rss.astro';
+import GithubIcon from './icons/Github.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <span class="footer-brand">Minh Vuong</span>
+      <p class="footer-rights">© {new Date().getFullYear()} Tran Hoang Minh Vuong. {t('footer.rights')}</p>
+    </div>
+    <div class="footer-right">
+      <a href={`/${lang}/rss.xml`} class="footer-link" aria-label="RSS Feed">
+        <RssIcon />
+      </a>
+      <a href="https://github.com/vuongthm" target="_blank" rel="noopener" class="footer-link" aria-label="GitHub Profile">
+        <GithubIcon />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--color-border);
+    padding: var(--s10) 0;
+    margin-top: var(--s16);
+    background-color: var(--color-bg);
+  }
+
+  .footer-inner {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: 0 var(--s6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-brand {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+
+  .footer-rights {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-top: var(--s1);
+  }
+
+  .footer-right {
+    display: flex;
+    gap: var(--s4);
+  }
+
+  .footer-link {
+    color: var(--color-text-muted);
+    transition: color var(--transition-fast);
+  }
+
+  .footer-link:hover {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 600px) {
+    .footer-inner {
+      flex-direction: column;
+      gap: var(--s4);
+      text-align: center;
+    }
+  }
+</style>

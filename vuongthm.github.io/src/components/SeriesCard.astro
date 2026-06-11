@@ -1,0 +1,67 @@
+---
+interface Props {
+  name: string;
+  count: number;
+  url: string;
+  lang: 'vi' | 'en';
+}
+
+const { name, count, url, lang } = Astro.props;
+---
+
+<a href={url} class="series-card">
+  <div class="series-deco"></div>
+  <div class="series-info">
+    <h4 class="series-name">{name}</h4>
+    <span class="series-count">
+      {lang === 'vi' ? `${count} Chương` : `${count} Chapters`}
+    </span>
+  </div>
+</a>
+
+<style>
+  .series-card {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    padding: var(--s4);
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-md);
+    position: relative;
+    overflow: hidden;
+    transition: all var(--transition-fast);
+  }
+
+  .series-card:hover {
+    border-color: var(--color-story);
+    transform: translateX(3px);
+  }
+
+  .series-deco {
+    width: 6px;
+    height: 36px;
+    background-color: var(--color-story);
+    border-radius: var(--r-sm);
+  }
+
+  .series-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .series-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .series-count {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>

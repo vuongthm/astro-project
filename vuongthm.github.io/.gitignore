@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+Thumbs.db
+
+# Loại trừ các thư mục đồng bộ tự động bằng Symlink
+src/content/network-notes
+src/content/stories
+!src/content/.gitkeep
+
+# Loại trừ hằng số tự sinh
+src/generated/collections.ts

@@ -1,0 +1,124 @@
+---
+import { getCollection } from 'astro:content';
+import { NOTES_IDS } from '../../../generated/collections';
+import { langPaths } from '../../../utils/static-paths';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../../utils/i18n';
+import type { Lang } from '../../../types/collections';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = useTranslations(lang);
+
+const allNotes: any[] = [];
+for (const id of NOTES_IDS) {
+  try {
+    const entries = await getCollection(id as any);
+    allNotes.push(...entries);
+  } catch {}
+}
+
+// Thống kê số lần xuất hiện của các nhãn tag
+const tagsMap = new Map<string, number>();
+allNotes
+  .filter(n => n.data.lang === lang && !n.data.draft)
+  .forEach(n => {
+    n.data.tags?.forEach((tag: string) => {
+      tagsMap.set(tag, (tagsMap.get(tag) || 0) + 1);
+    });
+  });
+
+const tagsArray = Array.from(tagsMap.entries()).map(([name, count]) => ({
+  name,
+  count
+})).sort((a, b) => b.count - a.count);
+---
+
+<BaseLayout title={`${t('nav.tags')} — Minh Vuong`} lang={lang}>
+  <div class="tags-hub anim-fade-up">
+    <header class="hub-header">
+      <h1 class="story-title" style="margin-bottom: var(--s2);">{t('nav.tags')}</h1>
+      <p class="hub-subtitle">
+        {lang === 'vi' 
+          ? 'Phân loại tài liệu và lab thực hành theo chủ đề.' 
+          : 'Filter resources and hands-on lab manuals by labels.'}
+      </p>
+    </header>
+
+    <div class="tags-cloud">
+      {tagsArray.map(tag => (
+        <a href={`/${lang}/tags/${tag.name}/`} class="tag-badge-box">
+          <span class="tag-badge-name">#{tag.name}</span>
+          <span class="tag-badge-count">{tag.count}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .tags-hub {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s12) var(--s6);
+  }
+
+  .hub-header {
+    margin-bottom: var(--s10);
+    text-align: center;
+  }
+
+  .hub-subtitle {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  .tags-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s3);
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .tag-badge-box {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-sm);
+    background-color: var(--color-bg-surface);
+    color: var(--color-text-muted);
+    transition: all var(--transition-fast);
+  }
+
+  .tag-badge-box:hover {
+    border-color: var(--color-tech);
+    color: var(--color-text);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tag-badge-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .tag-badge-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    background-color: var(--color-tech-light);
+    border: 1.5px solid var(--color-tech-border);
+    color: var(--color-tech);
+    border-radius: var(--r-sm);
+  }
+</style>

@@ -1,0 +1,116 @@
+---
+import type { Lang } from '../types/collections';
+
+interface Props {
+  title: string;
+  description?: string;
+  date: Date;
+  url: string;
+  category: string;
+  lang: Lang;
+}
+
+const { title, description, date, url, category, lang } = Astro.props;
+---
+
+<article class="note-card-v2" onclick={`location.href='${url}'`}>
+  <div class="card-top">
+    <span class="note-badge">{category}</span>
+    <time class="note-time">
+      {date.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      })}
+    </time>
+  </div>
+  
+  <h3 class="note-card-title">
+    <a href={url} onclick="event.stopPropagation()">{title}</a>
+  </h3>
+  
+  {description && <p class="note-card-desc">{description}</p>}
+  
+  <div class="card-footer">
+    <span class="read-more-lbl">{lang === 'vi' ? 'Xem tài liệu →' : 'Read logs →'}</span>
+  </div>
+</article>
+
+<style>
+  .note-card-v2 {
+    display: flex;
+    flex-direction: column;
+    padding: var(--s6);
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-md);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  .note-card-v2:hover {
+    border-color: var(--color-tech);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--s3);
+  }
+
+  .note-badge {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-tech);
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    background-color: var(--color-tech-light);
+    border: 1px solid var(--color-tech-border);
+    border-radius: var(--r-sm);
+  }
+
+  .note-time {
+    font-size: 0.75rem;
+    color: var(--color-text-subtle);
+  }
+
+  .note-card-title {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-text);
+    margin-bottom: var(--s2);
+  }
+
+  .note-card-desc {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    margin-bottom: var(--s4);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    margin-top: auto;
+    padding-top: var(--s3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .read-more-lbl {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-tech);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>

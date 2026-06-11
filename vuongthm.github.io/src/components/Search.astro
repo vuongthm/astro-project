@@ -1,0 +1,173 @@
+---
+import { useTranslations } from '../utils/i18n';
+import type { Lang } from '../types/collections';
+import SearchIcon from './icons/SearchIcon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const isDev = import.meta.env.DEV;
+---
+
+<div class="search-modal" id="search-modal">
+  <div class="search-overlay" id="search-overlay"></div>
+  <div class="search-box">
+    <div class="search-input-wrapper">
+      <SearchIcon />
+      <input
+        type="search"
+        id="search-input"
+        placeholder={t('notes.search')}
+        autocomplete="off"
+        disabled={isDev}
+      />
+    </div>
+    
+    {isDev ? (
+      <div class="dev-warning">
+        <p>⚠️ Pagefind is disabled in Dev mode. Search is index-based and runs after building.</p>
+      </div>
+    ) : (
+      <div class="search-results" id="search-results"></div>
+    )}
+  </div>
+</div>
+
+<style is:global>
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--s16) var(--s4);
+  }
+
+  .search-modal.open {
+    display: flex;
+  }
+
+  .search-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
+  }
+
+  .search-box {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-lg);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+  }
+
+  .search-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s4) var(--s5);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .search-input-wrapper input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    color: var(--color-text);
+    outline: none;
+  }
+
+  .dev-warning {
+    padding: var(--s6);
+    font-size: 0.85rem;
+    color: var(--color-text-subtle);
+    text-align: center;
+  }
+
+  .search-results {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: var(--s4);
+  }
+
+  .pagefind-result-item {
+    padding: var(--s3);
+    border-bottom: 0.5px solid var(--color-border);
+    display: block;
+  }
+
+  .pagefind-result-link {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+</style>
+
+<script>
+  let pagefind: any = null;
+
+  async function loadPagefind() {
+    if (pagefind) return;
+    try {
+      const pagefindPath = "/pagefind/pagefind.js";
+      pagefind = await import(/* @vite-ignore */ pagefindPath);
+      await pagefind.init();
+    } catch (e) {
+      console.warn('Pagefind is not available in Dev mode. This is expected.', e);
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const triggers = document.querySelectorAll('.search-trigger');
+    const modal = document.getElementById('search-modal');
+    const overlay = document.getElementById('search-overlay');
+    const input = document.getElementById('search-input') as HTMLInputElement;
+    const resultsContainer = document.getElementById('search-results');
+
+    triggers.forEach(trigger => {
+      trigger.addEventListener('click', async () => {
+        modal?.classList.add('open');
+        input?.focus();
+        await loadPagefind();
+      });
+    });
+
+    const closeSearch = () => {
+      modal?.classList.remove('open');
+    };
+
+    overlay?.addEventListener('click', closeSearch);
+
+    input?.addEventListener('input', async (e) => {
+      const val = (e.target as HTMLInputElement).value.trim();
+      if (!val || !pagefind || !resultsContainer) {
+        if (resultsContainer) resultsContainer.innerHTML = '';
+        return;
+      }
+
+      const search = await pagefind.search(val);
+      resultsContainer.innerHTML = '';
+
+      for (const item of search.results.slice(0, 5)) {
+        const data = await item.data();
+        const div = document.createElement('div');
+        div.className = 'pagefind-result-item';
+        div.innerHTML = `
+          <a class="pagefind-result-link" href="${data.url}">${data.meta.title}</a>
+          <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 4px;">${data.excerpt}</p>
+        `;
+        resultsContainer.appendChild(div);
+      }
+    });
+  });
+</script>

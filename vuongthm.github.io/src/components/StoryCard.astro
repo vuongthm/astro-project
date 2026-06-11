@@ -1,0 +1,149 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  series: string;
+  chapter: number;
+  date: Date;
+  url: string;
+  cover?: string;
+  lang: 'vi' | 'en';
+}
+
+const { title, description, series, chapter, date, url, cover, lang } = Astro.props;
+---
+
+<article class="story-editorial-card" onclick={`location.href='${url}'`}>
+  {cover && (
+    <div class="cover-container">
+      <img src={cover} alt={title} loading="lazy" class="cover-image" />
+      <div class="cover-gradient"></div>
+    </div>
+  )}
+  <div class="story-body">
+    <header class="story-header">
+      <span class="story-series-tag">{series} · Ch.{chapter}</span>
+      <time class="story-time">
+        {date.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
+          month: 'short',
+          day: 'numeric'
+        })}
+      </time>
+    </header>
+
+    <h3 class="story-card-title">
+      <a href={url} onclick="event.stopPropagation()">{title}</a>
+    </h3>
+
+    {description && <p class="story-card-desc">{description}</p>}
+
+    <div class="story-footer">
+      <span class="read-story-btn">{lang === 'vi' ? 'Đọc tiếp →' : 'Continue →'}</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .story-editorial-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  .story-editorial-card:hover {
+    border-color: var(--color-story);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .cover-container {
+    width: 100%;
+    aspect-ratio: 16/10;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  .story-editorial-card:hover .cover-image {
+    transform: scale(1.05);
+  }
+
+  .cover-gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 60%, rgba(0, 0, 0, 0.2));
+  }
+
+  .story-body {
+    padding: var(--s5);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .story-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--s3);
+  }
+
+  .story-series-tag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-story);
+  }
+
+  .story-time {
+    font-size: 0.75rem;
+    color: var(--color-text-subtle);
+  }
+
+  .story-card-title {
+    font-family: var(--font-serif);
+    font-size: 1.45rem;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--color-text);
+    margin-bottom: var(--s2);
+  }
+
+  .story-card-desc {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    margin-bottom: var(--s4);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .story-footer {
+    margin-top: auto;
+    padding-top: var(--s3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .read-story-btn {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-story);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>

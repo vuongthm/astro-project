@@ -1,0 +1,47 @@
+---
+import SunIcon from './icons/Sun.astro';
+import MoonIcon from './icons/Moon.astro';
+---
+
+<button id="theme-btn" class="theme-toggle" aria-label="Toggle light/dark theme">
+  <span class="icon-sun"><SunIcon /></span>
+  <span class="icon-moon"><MoonIcon /></span>
+</button>
+
+<style is:global>
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-sm);
+    border: 1.5px solid var(--color-border);
+    color: var(--color-text-muted);
+    transition: all var(--transition-fast);
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .icon-sun { display: none; }
+  .icon-moon { display: block; }
+
+  [data-theme="dark"] .icon-sun { display: block; }
+  [data-theme="dark"] .icon-moon { display: none; }
+</style>
+
+<script>
+  // Chạy lại logic đăng ký sự kiện click sau khi Astro hoán đổi trang trong nền
+  document.addEventListener('astro:page-load', () => {
+    const button = document.getElementById('theme-btn');
+    button?.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      localStorage.setItem('theme', nextTheme);
+    });
+  });
+</script>

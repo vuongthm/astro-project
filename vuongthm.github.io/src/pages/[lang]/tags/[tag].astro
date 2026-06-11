@@ -1,0 +1,109 @@
+---
+import { getCollection } from 'astro:content';
+import { NOTES_IDS } from '../../../generated/collections';
+import { LANGS } from '../../../types/collections';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NoteCard from '../../../components/NoteCard.astro';
+import { useTranslations } from '../../../utils/i18n';
+import { parseEntryId } from '../../../utils/static-paths';
+
+export async function getStaticPaths() {
+  const paths = [];
+
+  for (const lang of LANGS) {
+    const tagsSet = new Set<string>();
+    const allNotes: any[] = [];
+
+    for (const collId of NOTES_IDS) {
+      try {
+        const entries = await getCollection(collId as any);
+        allNotes.push(...entries);
+      } catch {}
+    }
+
+    allNotes
+      .filter(n => n.data.lang === lang && !n.data.draft)
+      .forEach(n => {
+        n.data.tags?.forEach((t: string) => tagsSet.add(t));
+      });
+
+    for (const tag of tagsSet) {
+      paths.push({
+        params: { lang, tag },
+        props: { tag }
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { lang, tag } = Astro.params as { lang: 'vi' | 'en'; tag: string };
+const t = useTranslations(lang);
+
+const filteredNotes: any[] = [];
+for (const collId of NOTES_IDS) {
+  try {
+    const entries = await getCollection(collId as any);
+    filteredNotes.push(...entries);
+  } catch {}
+}
+
+const displayNotes = filteredNotes
+  .filter(n => n.data.lang === lang && n.data.tags?.includes(tag))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title={`Tag: #${tag} — Minh Vuong`} lang={lang}>
+  <div class="tag-archive-container anim-fade-up">
+    <header class="tag-header">
+      <span class="tag-badge">Tag Archive</span>
+      <h1 class="story-title" style="margin-top: var(--s2);">#{tag}</h1>
+    </header>
+
+    <div class="note-cards-grid">
+      {displayNotes.map(note => {
+        const parsed = parseEntryId(note.id);
+        const cleanId = parsed ? parsed.baseSlug : note.id;
+        return (
+          <NoteCard
+            title={note.data.title}
+            description={note.data.description}
+            date={note.data.date}
+            url={`/${lang}/notes/${note.collection}/${cleanId}/`}
+            category={note.data.category || 'General'}
+            lang={lang}
+          />
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .tag-archive-container {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s12) var(--s6);
+  }
+
+  .tag-header {
+    margin-bottom: var(--s8);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--s4);
+  }
+
+  .tag-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-tech);
+    letter-spacing: 0.05em;
+  }
+
+  .note-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--s6);
+  }
+</style>

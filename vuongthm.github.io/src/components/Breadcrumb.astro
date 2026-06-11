@@ -1,0 +1,75 @@
+---
+import { breadcrumbSchema } from '../utils/schema';
+
+interface BreadcrumbItem {
+  name: string;
+  url?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const siteUrl = 'https://vuongthm.github.io';
+
+const schemaData = breadcrumbSchema(
+  items.map(item => ({
+    name: item.name,
+    url: item.url ? `${siteUrl}${item.url}` : undefined
+  }))
+);
+---
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb-list">
+    {items.map((item, index) => (
+      <li class="breadcrumb-item">
+        {item.url ? (
+          <a href={item.url} class="breadcrumb-link">{item.name}</a>
+        ) : (
+          <span class="breadcrumb-current">{item.name}</span>
+        )}
+        {index < items.length - 1 && <span class="breadcrumb-sep">/</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+
+<style>
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--s6) 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-subtle);
+  }
+
+  .breadcrumb-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .breadcrumb-link {
+    color: var(--color-text-subtle);
+    transition: color var(--transition-fast);
+  }
+
+  .breadcrumb-link:hover {
+    color: var(--color-text);
+  }
+
+  .breadcrumb-current {
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumb-sep {
+    margin: 0 var(--s2);
+    color: var(--color-text-subtle);
+  }
+</style>

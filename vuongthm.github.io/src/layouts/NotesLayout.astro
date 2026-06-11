@@ -1,0 +1,269 @@
+---
+import type { Lang } from '../types/collections';
+import BaseLayout from './BaseLayout.astro';
+import MobileDrawer from '../components/MobileDrawer.astro';
+import { useTranslations } from '../utils/i18n';
+import BookIcon from '../components/icons/Book.astro';
+import FileTextIcon from '../components/icons/FileText.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  lang: Lang;
+  headings?: any[];
+  sidebarItems: { id: string; title: string; active: boolean; url: string }[];
+  currentCategory: string;
+  schema?: object;
+}
+
+const { title, description, lang, headings = [], sidebarItems, currentCategory, schema } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={title} description={description} lang={lang} schema={schema}>
+  <div class="sticky-top-bar">
+    <div class="sticky-inner">
+      <slot name="breadcrumb" />
+    </div>
+  </div>
+
+  <div class="notes-container">
+    <div class="notes-grid">
+      <aside class="notes-sidebar-desktop">
+        <h3 class="sidebar-cat-title">
+          <BookIcon /> {currentCategory}
+        </h3>
+        <nav class="sidebar-links">
+          {sidebarItems.map(item => (
+            <a href={item.url} class:list={['sidebar-item', { active: item.active }]}>
+              {item.title}
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <main class="notes-main-content">
+        <slot />
+      </main>
+
+      <aside class="notes-toc-desktop">
+        {headings.length > 0 && (
+          <div class="toc-sticky">
+            <h4 class="toc-header">{t('toc.title')}</h4>
+            <ul class="toc-ul">
+              {headings.filter(h => h.depth === 2 || h.depth === 3).map(h => (
+                <li class={`toc-li depth-${h.depth}`}>
+                  <a href={`#${h.slug}`} class="toc-a">{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </div>
+
+  <div class="mobile-action-bar">
+    <button class="mobile-trigger-btn" id="trigger-sidebar-btn">
+      <BookIcon /> {t('nav.notes')}
+    </button>
+    <button class="mobile-trigger-btn" id="trigger-toc-btn">
+      <FileTextIcon /> {t('toc.title')}
+    </button>
+  </div>
+
+  <MobileDrawer id="notes-sidebar-drawer">
+    <h3 class="sidebar-cat-title" style="margin-bottom: var(--s4);">
+      <BookIcon /> {currentCategory}
+    </h3>
+    <nav class="sidebar-links">
+      {sidebarItems.map(item => (
+        <a href={item.url} class:list={['sidebar-item', { active: item.active }]}>
+          {item.title}
+        </a>
+      ))}
+    </nav>
+  </MobileDrawer>
+
+  <MobileDrawer id="notes-toc-drawer">
+    <h4 class="toc-header" style="margin-bottom: var(--s4);">{t('toc.title')}</h4>
+    <ul class="toc-ul">
+      {headings.filter(h => h.depth === 2 || h.depth === 3).map(h => (
+        <li class={`toc-li depth-${h.depth}`}>
+          <a href={`#${h.slug}`} class="toc-a" onclick="document.getElementById('notes-toc-drawer').classList.remove('open')">{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  </MobileDrawer>
+</BaseLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.getElementById('trigger-sidebar-btn')?.addEventListener('click', () => {
+      document.getElementById('notes-sidebar-drawer')?.classList.add('open');
+      document.body.classList.add('drawer-open');
+    });
+
+    document.getElementById('trigger-toc-btn')?.addEventListener('click', () => {
+      document.getElementById('notes-toc-drawer')?.classList.add('open');
+      document.body.classList.add('drawer-open');
+    });
+  });
+</script>
+
+<style is:global>
+  .sticky-top-bar {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 90;
+    background-color: rgba(250, 246, 240, 0.9);
+    border-bottom: 1px solid var(--color-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  [data-theme="dark"] .sticky-top-bar {
+    background-color: rgba(15, 14, 17, 0.9);
+  }
+
+  .sticky-inner {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s3) var(--s6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .notes-container {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s6) var(--s6) var(--s12) var(--s6);
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr var(--toc-w);
+    gap: var(--s8);
+    align-items: start;
+  }
+
+  .notes-sidebar-desktop {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s16));
+    max-height: calc(100vh - var(--nav-h) - var(--s20));
+    overflow-y: auto;
+  }
+
+  .sidebar-cat-title {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: var(--s4);
+  }
+
+  .sidebar-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+  }
+
+  .sidebar-item {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    padding: 6px 12px;
+    border-radius: var(--r-sm);
+    transition: all var(--transition-fast);
+  }
+
+  .sidebar-item:hover, .sidebar-item.active {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text);
+  }
+
+  .sidebar-item.active {
+    font-weight: 600;
+    border-left: 2px solid var(--color-tech);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  }
+
+  .notes-toc-desktop {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s16));
+  }
+
+  .toc-sticky {
+    border-left: 1px solid var(--color-border);
+    padding-left: var(--s4);
+  }
+
+  .toc-header {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+    margin-bottom: var(--s3);
+  }
+
+  .toc-ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+  }
+
+  .toc-a {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .toc-li.depth-3 {
+    padding-left: var(--s3);
+  }
+
+  .mobile-action-bar {
+    display: none;
+    position: fixed;
+    bottom: var(--s4);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-xl);
+    padding: var(--s2) var(--s4);
+    gap: var(--s2);
+    box-shadow: var(--shadow-md);
+    z-index: 150;
+  }
+
+  .mobile-trigger-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    padding: var(--s2) var(--s3);
+    border-radius: var(--r-lg);
+    background-color: var(--color-bg);
+  }
+
+  @media (max-width: 1024px) {
+    .notes-grid {
+      grid-template-columns: var(--sidebar-w) 1fr;
+    }
+    .notes-toc-desktop { display: none; }
+    .mobile-action-bar { display: flex; }
+  }
+
+  @media (max-width: 768px) {
+    .notes-grid {
+      grid-template-columns: 1fr;
+    }
+    .notes-sidebar-desktop { display: none; }
+  }
+</style>

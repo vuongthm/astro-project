@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import { NOTES_IDS, COLLECTIONS } from '../../../../generated/collections';
+import { LANGS } from '../../../../types/collections';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import NoteCard from '../../../../components/NoteCard.astro';
+import { useTranslations } from '../../../../utils/i18n';
+import { parseEntryId } from '../../../../utils/static-paths';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    for (const id of NOTES_IDS) {
+      paths.push({
+        params: { lang, collection: id },
+        props: { collectionId: id }
+      });
+    }
+  }
+  return paths;
+}
+
+const { lang, collection } = Astro.params as { lang: 'vi' | 'en'; collection: string };
+const { collectionId } = Astro.props;
+
+const t = useTranslations(lang);
+const meta = COLLECTIONS.find(c => c.id === collectionId);
+
+const entries = await getCollection(collectionId as any);
+const displayNotes = entries
+  .filter(n => n.data.lang === lang && !n.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<BaseLayout title={`${meta?.label[lang]} — Minh Vuong`} lang={lang}>
+  <div class="col-archive-wrap">
+    <header class="archive-header">
+      <span class="archive-badge">Note Archive</span>
+      <h1 class="tech-title">{meta?.label[lang]}</h1>
+    </header>
+
+    <div class="notes-grid">
+      {displayNotes.map(note => {
+        const parsed = parseEntryId(note.id);
+        const cleanId = parsed ? parsed.baseSlug : note.id;
+        return (
+          <NoteCard
+            title={note.data.title}
+            description={note.data.description}
+            date={note.data.date}
+            url={`/${lang}/notes/${collectionId}/${cleanId}/`}
+            category={note.data.category || 'General'}
+            lang={lang}
+          />
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .col-archive-wrap {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s12) var(--s6);
+  }
+
+  .archive-header {
+    margin-bottom: var(--s8);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--s4);
+  }
+
+  .archive-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-tech);
+    letter-spacing: 0.05em;
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--s6);
+  }
+</style>

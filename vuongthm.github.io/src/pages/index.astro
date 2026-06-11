@@ -1,0 +1,16 @@
+---
+// index.astro — Trang Redirector tĩnh
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting...</title>
+    <script is:inline>
+      var storedLang = localStorage.getItem('lang');
+      var userLang = storedLang || (navigator.language && navigator.language.startsWith('en') ? 'en' : 'vi');
+      location.replace('/' + userLang + '/');
+    </script>
+  </head>
+  <body></body>
+</html>

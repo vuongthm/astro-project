@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import { NOTES_IDS, COLLECTIONS } from '../../../generated/collections';
+import { langPaths, parseEntryId } from '../../../utils/static-paths';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import NoteCard from '../../../components/NoteCard.astro';
+import { useTranslations } from '../../../utils/i18n';
+import type { Lang } from '../../../types/collections';
+
+export function getStaticPaths() {
+  return langPaths();
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = useTranslations(lang);
+
+const notesList: any[] = [];
+for (const collId of NOTES_IDS) {
+  try {
+    const entries = await getCollection(collId as any);
+    notesList.push(...entries);
+  } catch {}
+}
+
+const displayNotes = notesList
+  .filter(n => n.data.lang === lang && !n.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const notesCollections = COLLECTIONS.filter(c => c.type === 'notes');
+---
+
+<BaseLayout title={`${t('nav.notes')} — Minh Vuong`} lang={lang}>
+  <div class="notes-hub">
+    <header class="hub-header">
+      <h1 class="tech-title">{t('nav.notes')}</h1>
+      <p class="hub-subtitle">
+        {lang === 'vi' 
+          ? 'Hệ thống tài liệu lab chuyên sâu về Routing Protocols, Security SOC, pfSense...' 
+          : 'Detailed technical notes on dynamic routing, SOC configurations, and firewalls.'}
+      </p>
+    </header>
+
+    <div class="collections-section">
+      <h2 class="section-label">{lang === 'vi' ? 'Thư mục tài liệu' : 'Directories'}</h2>
+      <div class="collections-grid">
+        {notesCollections.map(col => (
+          <a href={`/${lang}/notes/${col.id}/`} class="col-card">
+            <h3 class="col-title">{col.label[lang]}</h3>
+            <span class="col-action">{lang === 'vi' ? 'Xem mục lục →' : 'Browse index →'}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="recent-notes-section">
+      <h2 class="section-label">{lang === 'vi' ? 'Ghi chú mới nhất' : 'Recent notes'}</h2>
+      <div class="notes-grid">
+        {displayNotes.map(note => {
+          const parsed = parseEntryId(note.id);
+          const cleanId = parsed ? parsed.baseSlug : note.id;
+          return (
+            <NoteCard
+              title={note.data.title}
+              description={note.data.description}
+              date={note.data.date}
+              url={`/${lang}/notes/${note.collection}/${cleanId}/`}
+              category={note.data.category || 'General'}
+              lang={lang}
+            />
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .notes-hub {
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: var(--s12) var(--s6);
+  }
+
+  .hub-header {
+    margin-bottom: var(--s10);
+  }
+
+  .hub-subtitle {
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    margin-top: var(--s2);
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-text-subtle);
+    letter-spacing: 0.08em;
+    margin-bottom: var(--s4);
+  }
+
+  .collections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--s4);
+  }
+
+  .col-card {
+    padding: var(--s5);
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--r-md);
+    transition: all var(--transition-fast);
+  }
+
+  .col-card:hover {
+    border-color: var(--color-tech);
+    transform: translateY(-2px);
+  }
+
+  .col-title {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    margin-bottom: var(--s2);
+  }
+
+  .col-action {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-tech);
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--s6);
+  }
+</style>

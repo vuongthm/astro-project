@@ -1,0 +1,213 @@
+---
+import type { Lang } from '../types/collections';
+import { useTranslations } from '../utils/i18n';
+import ThemeToggle from './ThemeToggle.astro';
+import LangSwitcher from './LangSwitcher.astro';
+import MenuIcon from './icons/Menu.astro';
+import SearchIcon from './icons/SearchIcon.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const currentPath = Astro.url.pathname;
+---
+
+<header class="nav-container">
+  <div class="nav-inner">
+    <a href={`/${lang}/`} class="nav-brand" aria-label="Go to homepage">
+      <div class="nav-brand-logo-container">
+        <img src="/images/logo.png" alt="Logo" class="nav-logo-img" />
+      </div>
+      <span class="brand-text">Minh Vuong</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href={`/${lang}/`} class:list={['nav-item', { active: currentPath === `/${lang}/` }]}>{t('nav.home')}</a>
+      <a href={`/${lang}/notes/`} class:list={['nav-item', { active: currentPath.includes('/notes/') }]}>{t('nav.notes')}</a>
+      <a href={`/${lang}/stories/`} class:list={['nav-item', { active: currentPath.includes('/stories/') }]}>{t('nav.stories')}</a>
+      <a href={`/${lang}/tags/`} class:list={['nav-item', { active: currentPath.includes('/tags/') }]}>{t('nav.tags')}</a>
+      <a href={`/${lang}/about/`} class:list={['nav-item', { active: currentPath.includes('/about/') }]}>{t('nav.about')}</a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="nav-btn search-trigger" aria-label="Open search panel">
+        <SearchIcon />
+      </button>
+      <LangSwitcher lang={lang} currentPath={currentPath} />
+      <ThemeToggle />
+      <button class="nav-btn menu-toggle" id="menu-mobile-btn" aria-label="Toggle navigation drawer">
+        <MenuIcon />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav-panel" id="mobile-nav-panel">
+  <nav class="mobile-nav-links">
+    <a href={`/${lang}/`} class:list={['mobile-nav-item', { active: currentPath === `/${lang}/` }]}>{t('nav.home')}</a>
+    <a href={`/${lang}/notes/`} class:list={['mobile-nav-item', { active: currentPath.includes('/notes/') }]}>{t('nav.notes')}</a>
+    <a href={`/${lang}/stories/`} class:list={['mobile-nav-item', { active: currentPath.includes('/stories/') }]}>{t('nav.stories')}</a>
+    <a href={`/${lang}/tags/`} class:list={['mobile-nav-item', { active: currentPath.includes('/tags/') }]}>{t('nav.tags')}</a>
+    <a href={`/${lang}/about/`} class:list={['mobile-nav-item', { active: currentPath.includes('/about/') }]}>{t('nav.about')}</a>
+  </nav>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const menuBtn = document.getElementById('menu-mobile-btn');
+    const navPanel = document.getElementById('mobile-nav-panel');
+
+    menuBtn?.addEventListener('click', () => {
+      navPanel?.classList.toggle('open');
+      document.body.classList.toggle('drawer-open');
+    });
+  });
+</script>
+
+<style is:global>
+  .nav-container {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+
+  .nav-inner {
+    width: 100%;
+    max-width: var(--max-content);
+    margin: 0 auto;
+    padding: 0 var(--s6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+  }
+
+  .nav-brand-logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-logo-img {
+    height: 30px;
+    width: 30px;
+    object-fit: contain;
+    border-radius: var(--r-sm);
+  }
+
+  .brand-text {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: var(--s1);
+  }
+
+  .nav-item {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    padding: var(--s2) var(--s4);
+    border-radius: var(--r-sm);
+    transition: all var(--transition-fast);
+  }
+
+  .nav-item:hover {
+    color: var(--color-text);
+    background-color: var(--color-bg-hover);
+  }
+
+  .nav-item.active {
+    color: var(--color-text);
+    background-color: var(--color-bg-hover);
+    font-weight: 600;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-sm);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    transition: all var(--transition-fast);
+  }
+
+  .nav-btn:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+    background-color: var(--color-bg-hover);
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .mobile-nav-panel {
+    position: fixed;
+    top: var(--nav-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--color-bg);
+    z-index: 99;
+    display: none;
+    padding: var(--s8) var(--s6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .mobile-nav-panel.open {
+    display: block;
+  }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+  }
+
+  .mobile-nav-item {
+    font-family: var(--font-serif);
+    font-size: 1.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .mobile-nav-item.active {
+    color: var(--color-text);
+    font-style: italic;
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .menu-toggle { display: flex; }
+  }
+</style>

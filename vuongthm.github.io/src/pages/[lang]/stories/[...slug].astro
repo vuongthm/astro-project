@@ -1,0 +1,292 @@
+---
+import { getCollection, render } from 'astro:content';
+import { STORY_IDS } from '../../../generated/collections';
+import { LANGS } from '../../../types/collections';
+import StoriesLayout from '../../../layouts/StoriesLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import ReadingProgress from '../../../components/ReadingProgress.astro';
+import ArrowLeft from '../../../components/icons/ArrowLeft.astro';
+import ArrowRight from '../../../components/icons/ArrowRight.astro';
+import { useTranslations } from '../../../utils/i18n';
+import { articleSchema } from '../../../utils/schema';
+import { parseEntryId } from '../../../utils/static-paths';
+
+export async function getStaticPaths() {
+  const paths = [];
+
+  for (const lang of LANGS) {
+    for (const collId of STORY_IDS) {
+      let entries: any[] = [];
+      try {
+        entries = await getCollection(collId as any);
+      } catch {
+        continue;
+      }
+
+      for (const entry of entries) {
+        const parsed = parseEntryId(entry.id);
+        if (!parsed) continue;
+        const { baseSlug, lang: entryLang } = parsed;
+
+        if (entryLang !== lang) continue;
+
+        paths.push({
+          params: { lang, slug: baseSlug },
+          props: { entry, baseSlug }
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+const { lang, slug } = Astro.params as { lang: 'vi' | 'en'; slug: string };
+const { entry, baseSlug } = Astro.props;
+
+const { Content } = await render(entry);
+const t = useTranslations(lang);
+
+const parts = baseSlug.split('/');
+const seriesSlug = parts[0];
+
+const breadcrumbs = [
+  { name: t('nav.home'), url: `/${lang}/` },
+  { name: t('nav.stories'), url: `/${lang}/stories/` },
+  { name: entry.data.series, url: `/${lang}/stories/${seriesSlug}/` },
+  { name: `${t('stories.chapter')} ${entry.data.chapter}` }
+];
+
+const schema = articleSchema({
+  title: entry.data.title,
+  description: entry.data.description || '',
+  url: Astro.url.href,
+  datePublished: entry.data.date.toISOString(),
+  author: 'Tran Hoang Minh Vuong',
+  image: entry.data.cover ? `https://vuongthm.github.io${entry.data.cover}` : undefined,
+  isTech: false
+});
+---
+
+<StoriesLayout title={`${entry.data.title} — Minh Vuong`} description={entry.data.description} lang={lang} schema={schema}>
+  <Breadcrumb items={breadcrumbs} slot="breadcrumb" />
+
+  <ReadingProgress />
+
+  <article class="story-article">
+    {entry.data.cover && (
+      <div class="story-article-cover-wrap">
+        <img src={entry.data.cover} alt={entry.data.title} class="story-article-cover" />
+      </div>
+    )}
+
+    <header class="story-article-header">
+      <span class="story-article-series">{entry.data.series} · {t('stories.chapter')} {entry.data.chapter}</span>
+      <h1 class="story-title" style="margin-top: var(--s2);">{entry.data.title}</h1>
+      <time class="story-article-date">
+        {entry.data.date.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        })}
+      </time>
+    </header>
+
+    <div class="bookmark-alert" id="bookmark-alert">
+      <span>💡 {lang === 'vi' ? 'Nhấp đúp chuột vào bất kỳ đoạn văn nào để đánh dấu vị trí đang đọc dở.' : 'Double-click any paragraph to save your reading progress.'}</span>
+    </div>
+
+    <div class="prose reading-font" id="story-reading-body">
+      <Content />
+    </div>
+
+    <hr />
+
+    <!-- ĐIỀU HƯỚNG COMPACT TINH GIẢN -->
+    {(entry.data.prev || entry.data.next) && (
+      <nav class="stories-nav-box-compact">
+        {entry.data.prev ? (
+          <a href={entry.data.prev} class="story-nav-link-compact">
+            <ArrowLeft /> <span>{entry.data.prev_title}</span>
+          </a>
+        ) : <div />}
+        {entry.data.next ? (
+          <a href={entry.data.next} class="story-nav-link-compact text-right">
+            <span>{entry.data.next_title}</span> <ArrowRight />
+          </a>
+        ) : <div />}
+      </nav>
+    )}
+  </article>
+
+  <div class="toast-bookmark" id="toast-bookmark"></div>
+</StoriesLayout>
+
+<script>
+  import { getUniqueSelector } from '../../../utils/bookmark';
+
+  document.addEventListener('astro:page-load', () => {
+    const container = document.getElementById('story-reading-body');
+    const toast = document.getElementById('toast-bookmark');
+    const pageKey = 'story-bookmark-' + window.location.pathname;
+
+    function showToast(msg: string) {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    const savedSelector = localStorage.getItem(pageKey);
+    if (savedSelector) {
+      try {
+        const targetElement = document.querySelector(savedSelector) as HTMLElement;
+        if (targetElement) {
+          setTimeout(() => {
+            targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetElement.classList.add('reading-marked');
+            const isVi = document.documentElement.getAttribute('lang') === 'vi';
+            showToast(isVi ? 'Đã cuộn đến đoạn văn bạn đọc dở!' : 'Scrolled to your bookmarked progress!');
+          }, 600);
+        }
+      } catch (e) {
+        console.warn('Could not restore bookmark element:', e);
+      }
+    }
+
+    container?.querySelectorAll('p')?.forEach(p => {
+      p.addEventListener('dblclick', () => {
+        container.querySelectorAll('p').forEach(el => el.classList.remove('reading-marked'));
+        p.classList.add('reading-marked');
+        
+        const selector = getUniqueSelector(p as HTMLElement);
+        localStorage.setItem(pageKey, selector);
+        
+        const isVi = document.documentElement.getAttribute('lang') === 'vi';
+        showToast(isVi ? 'Đã lưu dấu vị trí đọc!' : 'Reading position saved!');
+      });
+    });
+  });
+</script>
+
+<style is:global>
+  .story-article {
+    margin-top: var(--s4);
+  }
+
+  .story-article-cover-wrap {
+    width: 100%;
+    max-height: 380px;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    margin-bottom: var(--s6);
+    border: 1px solid var(--color-border);
+  }
+
+  .story-article-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .story-article-header {
+    text-align: center;
+    margin-bottom: var(--s8);
+  }
+
+  .story-article-series {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--color-story);
+    letter-spacing: 0.08em;
+  }
+
+  .story-article-date {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--color-text-subtle);
+    margin-top: var(--s2);
+  }
+
+  .bookmark-alert {
+    background-color: var(--color-story-light);
+    border-left: 3px solid var(--color-story);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    padding: var(--s3) var(--s4);
+    font-size: 0.8rem;
+    color: var(--color-story);
+    margin-bottom: var(--s6);
+    line-height: 1.5;
+  }
+
+  .reading-font {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.9;
+    color: var(--color-text);
+  }
+
+  .reading-font p {
+    margin-bottom: var(--s6);
+  }
+
+  .reading-font p.reading-marked {
+    background-color: var(--color-story-light);
+    border-left: 3px solid var(--color-story);
+    padding-left: var(--s3);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    transition: background-color var(--dur-slow) ease;
+  }
+
+  .stories-nav-box-compact {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+    margin-top: var(--s12);
+  }
+
+  .story-nav-link-compact {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    font-size: 0.825rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    transition: color var(--transition-fast);
+  }
+
+  .story-nav-link-compact:hover {
+    color: var(--color-text);
+  }
+
+  .text-right {
+    text-align: right;
+    justify-content: flex-end;
+  }
+
+  .toast-bookmark {
+    position: fixed;
+    bottom: var(--s6);
+    right: var(--s6);
+    background-color: var(--color-text);
+    color: var(--color-bg);
+    padding: var(--s3) var(--s4);
+    border-radius: var(--r-md);
+    font-size: 0.8rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all var(--dur-base) var(--ease-out);
+    z-index: 500;
+  }
+
+  .toast-bookmark.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+</style>
